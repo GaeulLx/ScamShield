@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield — Think before you trust</title>
+    <meta name="description" content="Check suspicious messages, phone numbers, bank accounts and websites against community scam intelligence.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l10 4v8c0 6-4.5 11-10 14C10.5 26 6 21 6 15V7z' fill='%23C9860B'/%3E%3Cpath d='M16 6l7 2.8V15c0 4.7-3.4 8.6-7 11-3.6-2.4-7-6.3-7-11V8.8z' fill='%23FAF9F5'/%3E%3Cpath d='M11 16l3.5 3.5L21.5 12' stroke='%23C9860B' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="topbar">
+        <a class="wordmark" href="#/dashboard">
+            <svg class="shield" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+                <path d="M16 3l10 4v8c0 6-4.5 11-10 14C10.5 26 6 21 6 15V7z" fill="currentColor"/>
+                <path d="M11 16l3.5 3.5L21.5 12" stroke="var(--paper)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>ScamShield</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+            <a href="#/dashboard">Overview</a>
+            <a href="#/detect">Check a message</a>
+            <a href="#/map">Look it up</a>
+            <a href="#/report">Report a scam</a>
+            <a href="#/emergency" class="nav-emergency">Emergency mode</a>
+        </nav>
+    </header>
+
+    <main id="main" class="page">
+        <!-- ============ Overview ============ -->
+        <section class="view" id="view-dashboard" aria-labelledby="dash-title">
+            <div class="hero">
+                <h1 id="dash-title">Check it before you trust it.</h1>
+                <p class="hero-lede">Paste a suspicious message, link, phone number or bank account. ScamShield compares it against rule-based checks and community scam intelligence, then tells you what to do.</p>
+                <a class="cta" href="#/detect">Check a message</a>
+            </div>
+
+            <div class="ledger" aria-label="Community statistics">
+                <h2 class="ledger-heading">Community intelligence</h2>
+                <dl class="ledger-rows" id="dashboard-stats">
+                    <div class="ledger-row" role="status" aria-live="polite">
+                        <dt>Loading…</dt><dd></dd>
+                    </div>
+                </dl>
+                <p class="ledger-note">Counts include only approved reports. Pending and rejected reports are excluded.</p>
+            </div>
+
+            <div class="shortcuts">
+                <a class="shortcut" href="#/detect">
+                    <h3>Check a message</h3>
+                    <p>Analyse an SMS, chat message or link before you act on it.</p>
+                </a>
+                <a class="shortcut" href="#/map">
+                    <h3>Look it up</h3>
+                    <p>Search a phone number, bank account or website in scam intelligence.</p>
+                </a>
+                <a class="shortcut" href="#/report">
+                    <h3>Report a scam</h3>
+                    <p>Add what you received to the intelligence others search.</p>
+                </a>
+                <a class="shortcut shortcut-warning" href="#/emergency">
+                    <h3>Emergency mode</h3>
+                    <p>If you already clicked, paid or shared a code: start here.</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- ============ Detection ============ -->
+        <section class="view" id="view-detect" aria-labelledby="detect-title" hidden>
+            <h1 id="detect-title">Check a message</h1>
+            <p class="lede">Paste the message, or the link you were sent. Nothing is sent anywhere except your own ScamShield service.</p>
+
+            <form id="detect-form" class="panel">
+                <fieldset>
+                    <legend>What are you checking?</legend>
+                    <div class="radio-row">
+                        <label class="radio-pill"><input type="radio" name="detect-type" value="TEXT" checked><span>A message</span></label>
+                        <label class="radio-pill"><input type="radio" name="detect-type" value="URL"><span>A link</span></label>
+                    </div>
+                </fieldset>
+
+                <div class="field">
+                    <label for="detect-content">Paste it here</label>
+                    <textarea id="detect-content" name="content" rows="5"
+                        placeholder="Your account will be blocked. Send the OTP to…" required></textarea>
+                    <p class="field-hint" id="detect-hint">The full message works best — scams hide in the details.</p>
+                </div>
+
+                <button type="submit" class="cta" id="detect-submit">Check it</button>
+            </form>
+
+            <div id="detect-result" class="verdict" role="region" aria-live="polite" aria-label="Detection result"></div>
+        </section>
+
+        <!-- ============ Connection map ============ -->
+        <section class="view" id="view-map" aria-labelledby="map-title" hidden>
+            <h1 id="map-title">Look it up</h1>
+            <p class="lede">Search a phone number, bank account or website address against approved scam intelligence.</p>
+
+            <form id="search-form" class="searchbar" role="search">
+                <label class="visually-hidden" for="search-keyword">Search scam intelligence</label>
+                <input id="search-keyword" name="keyword" type="search" inputmode="search"
+                    placeholder="0123456789, account number, or domain…" autocomplete="off" spellcheck="false">
+                <button type="submit" class="cta">Search</button>
+            </form>
+
+            <div id="search-results" role="region" aria-live="polite" aria-label="Search results"></div>
+        </section>
+
+        <!-- ============ Report ============ -->
+        <section class="view" id="view-report" aria-labelledby="report-title" hidden>
+            <h1 id="report-title">Report a scam</h1>
+            <p class="lede">What you report becomes intelligence after a reviewer checks the evidence. Identifiers are masked in public results.</p>
+
+            <form id="report-form" class="panel">
+                <div class="field">
+                    <label for="report-description">What happened?</label>
+                    <textarea id="report-description" name="description" rows="4"
+                        placeholder="Describe the message or call you received…" required minlength="10"></textarea>
+                    <p class="field-hint">At least 10 characters — details help reviewers.</p>
+                </div>
+
+                <div class="field">
+                    <label for="report-evidence">Describe any evidence</label>
+                    <textarea id="report-evidence" name="evidenceDescription" rows="2"
+                        placeholder="It asked me for a TAC code and said my account would be frozen…"></textarea>
+                </div>
+
+                <fieldset>
+                    <legend>Who or what contacted you?</legend>
+                    <div id="entity-rows">
+                        <div class="entity-row">
+                            <label class="visually-hidden" for="entity-type-0">Type</label>
+                            <select id="entity-type-0" name="entityType">
+                                <option value="PHONE">Phone number</option>
+                                <option value="BANK">Bank account</option>
+                                <option value="WEBSITE">Website</option>
+                            </select>
+                            <label class="visually-hidden" for="entity-value-0">Identifier</label>
+                            <input id="entity-value-0" name="entityValue" type="text"
+                                placeholder="0123456789" autocomplete="off" spellcheck="false">
+                        </div>
+                    </div>
+                    <button type="button" class="add-entity" id="add-entity">Add another</button>
+                    <p class="field-hint">Up to five — the sender's number, the account they named, the site they linked.</p>
+                </fieldset>
+
+                <button type="submit" class="cta" id="report-submit">Send the report</button>
+            </form>
+
+            <div id="report-result" role="region" aria-live="polite" aria-label="Report result"></div>
+        </section>
+
+        <!-- ============ Emergency ============ -->
+        <section class="view" id="view-emergency" aria-labelledby="emergency-title" hidden>
+            <h1 id="emergency-title">Emergency mode</h1>
+            <p class="lede">For the minutes after you realise something may have gone wrong. Four questions, then a checklist that works without internet or AI.</p>
+
+            <form id="triage-form" class="panel">
+                <fieldset>
+                    <legend>Answer honestly — the level of urgency depends on it.</legend>
+                    <div id="triage-questions"></div>
+                </fieldset>
+                <button type="submit" class="cta cta-emergency">Get my action plan</button>
+            </form>
+
+            <div id="emergency-result" role="region" aria-live="polite" aria-label="Emergency guidance"></div>
+
+            <div class="incident-history">
+                <h2>My incident history</h2>
+                <div id="incident-list" role="region" aria-live="polite" aria-label="Incident history"></div>
+            </div>
+        </section>
+
+        <!-- ============ Admin ============ -->
+        <section class="view" id="view-admin" aria-labelledby="admin-title" hidden>
+            <h1 id="admin-title">Review desk</h1>
+            <p class="lede">Reports become public intelligence only after a reviewer checks the evidence here.</p>
+
+            <div id="admin-login">
+                <form id="login-form" class="panel panel-narrow">
+                    <div class="field">
+                        <label for="admin-username">Username</label>
+                        <input id="admin-username" name="username" type="text" autocomplete="username" spellcheck="false">
+                    </div>
+                    <div class="field">
+                        <label for="admin-password">Password</label>
+                        <input id="admin-password" name="password" type="password" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="cta">Open the review desk</button>
+                    <p class="field-hint" id="login-message" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+
+            <div id="admin-desk" hidden>
+                <div class="admin-bar">
+                    <h2>Reports awaiting review</h2>
+                    <button type="button" class="text-button" id="admin-logout">Log out</button>
+                </div>
+                <div id="admin-reports" role="region" aria-live="polite" aria-label="Pending reports"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>ScamShield is a community prototype, not an official service. In a real emergency, contact your bank and the National Scam Response Centre at <strong>997</strong>.</p>
+        <nav aria-label="Footer"><a href="#/admin">Admin login</a></nav>
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

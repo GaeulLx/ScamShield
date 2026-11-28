@@ -1,0 +1,20 @@
+# ScamShield configuration
+# Copy this file to config.txt and fill in real values.
+# config.txt is gitignored: never commit real keys or credentials.
+
+# ILMU Console AI endpoint (to be verified before implementation)
+api.endpoint=https://example-endpoint/v1/chat
+
+# API key issued by the AI provider
+api.key=YOUR_API_KEY_HERE
+
+# Model name
+api.model=ilmu-glm-5.3
+
+# Local HTTP server port for the frontend
+server.port=8080
+
+# Administrator credentials (SHA-256 hash + salt; generate in a later phase)
+admin.username=admin
+admin.passwordHash=REPLACE_WITH_SHA256_HASH
+admin.salt=REPLACE_WITH_RANDOM_SALT

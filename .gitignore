@@ -1,0 +1,17 @@
+# Compiled output
+out/
+*.class
+
+# Secrets — never commit real keys or credentials
+config.txt
+
+# Data and evidence produced at runtime
+data/*.txt
+evidence/
+
+# IDE files
+.vscode/
+*.launch
+.settings/
+.project
+.classpath
