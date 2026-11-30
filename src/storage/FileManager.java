@@ -782,16 +782,19 @@ public class FileManager {
     /**
      * Atomically replaces the original data file with the completed
      * temporary file. If the replacement fails the original is left
-     * untouched.
+     * untouched and a StorageException is thrown — a failed save
+     * must never be silently mistaken for a successful one.
      */
-    private void replaceOriginal(String fileName) {
+    private void replaceOriginal(String fileName) throws StorageException {
         File tempFile = new File(fileName + ".tmp");
         File original = new File(fileName);
         if (original.exists() && !original.delete()) {
-            System.out.println("Warning: could not remove old file for " + fileName);
+            throw new StorageException("Could not replace " + fileName
+                    + ": the existing file is locked by another program.");
         }
         if (!tempFile.renameTo(original)) {
-            System.out.println("Warning: could not finalise save of " + fileName);
+            throw new StorageException("Could not finalise save of " + fileName
+                    + "; the original data is preserved.");
         }
     }
 }

@@ -352,6 +352,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .verdict-high { border-left-color: var(--danger); background: var(--danger-wash); }
 .verdict-medium { border-left-color: var(--signal); background: var(--caution-wash); }
 .verdict-low { border-left-color: var(--safe-ink); background: var(--safe-wash); }
+.verdict-unavailable {
+    border-left-color: var(--ink-faint);
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+}
+.verdict-unavailable .risk-line { color: var(--ink-soft); font-size: var(--step-1); }
 
 .verdict .risk-line {
     font-family: var(--font-display);

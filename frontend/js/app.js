@@ -139,13 +139,15 @@
             return;
         }
         const level = (data.riskLevel || "LOW").toLowerCase();
+        // ANALYSIS_UNAVAILABLE is not a verdict — render neutral, never green.
+        const isUnavailable = level === "analysis_unavailable";
         const indicators = (data.indicators || []).map(function (i) {
             return "<li>" + esc(i) + "</li>";
         }).join("");
         result.innerHTML =
-            '<div class="verdict verdict-' + level + '">'
-            + '<p class="risk-line">' + esc(data.riskLevel) + ' risk'
-            + ' <span class="score">' + esc(data.riskScore) + "/100</span></p>"
+            '<div class="verdict ' + (isUnavailable ? "verdict-unavailable" : "verdict-" + level) + '">'
+            + '<p class="risk-line">' + (isUnavailable ? "Analysis unavailable"
+                : esc(data.riskLevel) + ' risk <span class="score">' + esc(data.riskScore) + "/100</span>") + "</p>"
             + (data.explanation ? "<p>" + esc(data.explanation) + "</p>" : "")
             + (indicators ? '<ul class="indicators">' + indicators + "</ul>" : "")
             + (data.recommendations ? '<p><strong>Do this:</strong> ' + esc(data.recommendations) + "</p>" : "")

@@ -23,25 +23,68 @@ public class ScamDetector {
     private static final String[] URGENCY_KEYWORDS = {
             "urgent", "immediately", "act now", "final warning",
             "last chance", "expire", "suspended", "blocked",
-            "terminate", "limited time", "segera", "segera bertindak"
+            "terminate", "limited time", "segera", "segera bertindak",
+            "\u7d27\u6025", "\u7acb\u5373",       // "urgent", "immediately" (ZH)
+            "\u5e10\u53f7\u51bb\u7ed3",           // "account frozen" (ZH)
+            "\u8d26\u53f7\u51bb\u7ed3"
     };
     private static final String[] CREDENTIAL_KEYWORDS = {
             "otp", "pin", "password", "passwd", "verify your account",
             "confirm your identity", "security code", "tan code",
-            "kata laluan", "segera"
+            "kata laluan", "segera",
+            "\u9a8c\u8bc1\u7801",                 // "verification code" (ZH)
+            "\u5bc6\u7801",                       // "password" (ZH)
+            "\u767b\u5165",                       // "log in" (ZH)
+            "\u786e\u8ba4\u60a8\u7684\u8eab\u4efd" // "confirm your identity" (ZH)
     };
     private static final String[] REWARD_KEYWORDS = {
             "win", "won", "prize", "congratulations", "lottery",
             "free gift", "cash reward", "claim your", "reward",
-            "tadah hadiah"
+            "tadah hadiah",
+            "\u4e2d\u5956",                       // "won a prize" (ZH)
+            "\u606d\u559c",                       // "congratulations" (ZH)
+            "\u514d\u8d39\u9886\u53d6"            // "claim for free" (ZH)
     };
     private static final String[] PAYMENT_KEYWORDS = {
             "transfer", "bank account", "payment", "pay now",
-            "deposit", "make payment", "duit", "bayar", "akaun bank"
+            "deposit", "make payment", "duit", "bayar", "akaun bank",
+            "\u8f6c\u8d26",                       // "transfer money" (ZH)
+            "\u4ed8\u6b3e",                       // "payment" (ZH)
+            "\u94f6\u884c\u5e10\u53f7",            // "bank account" (ZH)
+            "\u94f6\u884c\u8d26\u53f7"
     };
     private static final String[] SHORTENER_DOMAINS = {
             "bit.ly", "tinyurl.com", "goo.gl", "t.co", "is.gd",
             "ow.ly", "buff.ly", "rebrand.ly", "cutt.ly", "shorturl.at"
+    };
+
+    /**
+     * Negative keywords: legitimate bank/security messages include
+     * these, so their presence reduces the score instead of raising
+     * it. This prevents flagging genuine OTP notices as scams.
+     */
+    private static final String[] LEGITIMATE_KEYWORDS = {
+            "do not share", "never share", "do not reply",
+            "never disclose", "jangan berkongsi", "jangan dedahkan",
+            "will never ask", "never ask for your", "\u4e0d\u8981\u5206\u4eab" // "do not share" (ZH)
+    };
+
+    /**
+     * URL path keywords that phishing pages commonly use to lure
+     * victims into "verifying" accounts or unblocking payments.
+     */
+    private static final String[] URL_PATH_KEYWORDS = {
+            "verify", "secure", "login", "update", "confirm",
+            "account", "unblock", "suspend", "reactivate", "signin"
+    };
+
+    /**
+     * Top-level domains overwhelmingly used by throwaway phishing
+     * sites because they are cheap or free to register.
+     */
+    private static final String[] SUSPICIOUS_TLDS = {
+            ".xyz", ".top", ".gq", ".tk", ".ml", ".cf", ".buzz",
+            ".click", ".link", ".work", ".rest", ".loan"
     };
 
     // Indicator weights (sum shapes the score before intelligence
@@ -53,6 +96,13 @@ public class ScamDetector {
     private static final int WEIGHT_SHORTENED_URL = 20;
     private static final int WEIGHT_LOOKALIKE_DOMAIN = 25;
     private static final int WEIGHT_INTELLIGENCE_MATCH = 40;
+
+    // URL rule weights.
+    private static final int WEIGHT_SUSPICIOUS_TLD = 25;
+    private static final int WEIGHT_URL_PATH_KEYWORD = 15;
+    private static final int WEIGHT_IP_HOST = 30;
+    private static final int WEIGHT_HYPHEN_HEAVY = 15;
+    private static final int WEIGHT_LEGITIMATE = -30;
 
     private final AIHelper aiHelper;
     private final FileManager fileManager;
@@ -97,6 +147,22 @@ public class ScamDetector {
         indicatorCount = matchGroup(indicators, indicatorCount,
                 PAYMENT_KEYWORDS, lower, "Unusual payment request", WEIGHT_PAYMENT);
         ruleScore += lastWeight;
+
+        // Legitimate-message keywords reduce the score: genuine bank
+        // OTP notices say "do not share", which scams never do.
+        boolean hasLegitMarkers = false;
+        for (int i = 0; i < LEGITIMATE_KEYWORDS.length; i++) {
+            if (lower.contains(LEGITIMATE_KEYWORDS[i])) {
+                hasLegitMarkers = true;
+                break;
+            }
+        }
+        if (hasLegitMarkers) {
+            ruleScore += WEIGHT_LEGITIMATE;
+            if (ruleScore < 0) {
+                ruleScore = 0;
+            }
+        }
 
         // Approved scam intelligence: does the text mention any
         // approved entity identifier?
@@ -164,6 +230,9 @@ public class ScamDetector {
             throw new InvalidInputException("The URL is not validly formatted: " + trimmed);
         }
         String domain = probe.getNormalisedIdentifier();
+        // Keep the raw path for phishing-path analysis (the domain
+        // alone loses "verify-account" style lures).
+        String pathLower = trimmed.toLowerCase();
 
         String[] indicators = new String[10];
         int indicatorCount = 0;
@@ -178,6 +247,26 @@ public class ScamDetector {
             indicatorCount = appendIndicator(indicators, indicatorCount,
                     "Domain imitates a well-known brand (lookalike)");
             ruleScore += WEIGHT_LOOKALIKE_DOMAIN;
+        }
+        if (hasSuspiciousTld(domain)) {
+            indicatorCount = appendIndicator(indicators, indicatorCount,
+                    "Top-level domain commonly used by throwaway phishing sites");
+            ruleScore += WEIGHT_SUSPICIOUS_TLD;
+        }
+        if (hasIpHost(trimmed)) {
+            indicatorCount = appendIndicator(indicators, indicatorCount,
+                    "Uses a raw IP address instead of a domain name");
+            ruleScore += WEIGHT_IP_HOST;
+        }
+        if (countHyphens(domain) >= 2 && !isKnownBrandDomain(domain)) {
+            indicatorCount = appendIndicator(indicators, indicatorCount,
+                    "Unusually hyphenated domain, typical of bulk-registered scam sites");
+            ruleScore += WEIGHT_HYPHEN_HEAVY;
+        }
+        if (hasUrlPathKeywords(pathLower)) {
+            indicatorCount = appendIndicator(indicators, indicatorCount,
+                    "Path contains phishing lures (verify / login / unblock)");
+            ruleScore += WEIGHT_URL_PATH_KEYWORD;
         }
 
         // Approved intelligence: is this exact domain approved as a
@@ -226,12 +315,12 @@ public class ScamDetector {
 
     /**
      * Analyses a screenshot image. OCR (Tesseract) is an external
-     * dependency; when it is unavailable this method explains that
-     * screenshot analysis cannot proceed instead of pretending to
-     * have read the image.
+     * dependency; when it is unavailable this method returns an
+     * ANALYSIS_UNAVAILABLE result — never a risk verdict — because
+     * "LOW" would falsely read as "screenshot is safe".
      *
      * @param imagePath path of the screenshot to analyse
-     * @return the risk assessment
+     * @return the risk assessment, or an ANALYSIS_UNAVAILABLE result
      * @throws InvalidInputException if the path is empty or the file
      *                               does not exist
      */
@@ -246,9 +335,10 @@ public class ScamDetector {
         }
         String ocrText = runOcr(image);
         if (ocrText == null || ocrText.trim().isEmpty()) {
-            RiskAssessment unavailable = new RiskAssessment("LOW", 0,
+            RiskAssessment unavailable = new RiskAssessment("ANALYSIS_UNAVAILABLE", -1,
                     "Screenshot analysis could not be completed because OCR is "
-                    + "not available on this machine. No result is guessed.",
+                    + "not available on this machine. No risk verdict is given — "
+                    + "this is not a safety pass.",
                     new String[0], "Type out the message text and use text detection instead.");
             fileManager.addAssessment(unavailable);
             return unavailable;
@@ -363,11 +453,123 @@ public class ScamDetector {
     }
 
     /**
+     * @return true when the domain ends in a TLD commonly used by
+     *         throwaway phishing sites (.xyz, .top, .tk, …).
+     */
+    private boolean hasSuspiciousTld(String domain) {
+        for (int i = 0; i < SUSPICIOUS_TLDS.length; i++) {
+            if (domain.endsWith(SUSPICIOUS_TLDS[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return true when the URL host is a raw IP address
+     *         (e.g. http://192.168.1.5/login) — no legitimate bank
+     *         or service hosts its site on a bare IP.
+     */
+    private boolean hasIpHost(String url) {
+        String host = url.trim();
+        if (host.startsWith("https://")) {
+            host = host.substring(8);
+        } else if (host.startsWith("http://")) {
+            host = host.substring(7);
+        }
+        int cut = host.length();
+        int slash = host.indexOf('/');
+        if (slash >= 0 && slash < cut) {
+            cut = slash;
+        }
+        int colon = host.indexOf(':');
+        if (colon >= 0 && colon < cut) {
+            cut = colon;
+        }
+        host = host.substring(0, cut);
+        int dots = 0;
+        boolean allDigitsAndDots = !host.isEmpty();
+        for (int i = 0; i < host.length(); i++) {
+            char c = host.charAt(i);
+            if (c == '.') {
+                dots++;
+            } else if (!Character.isDigit(c)) {
+                allDigitsAndDots = false;
+                break;
+            }
+        }
+        return allDigitsAndDots && dots == 3;
+    }
+
+    /**
+     * @return the number of hyphens in the domain's main labels.
+     */
+    private int countHyphens(String domain) {
+        int count = 0;
+        for (int i = 0; i < domain.length(); i++) {
+            if (domain.charAt(i) == '-') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * @return true for genuine well-known domains whose hyphens are
+     *         legitimate (so the hyphen rule does not fire on them).
+     */
+    private boolean isKnownBrandDomain(String domain) {
+        String[] known = {
+                "maybank2u.com.my", "cimbclicks.com.my", "publicbank.com.my",
+                "rhb.com.my", "bsn.com.my", "bankislam.com.my",
+                "hongleongconnect.com.my", "ambank.com.my",
+                "mygov.perdana.gov.my", "lhdn.gov.my"
+        };
+        for (int i = 0; i < known.length; i++) {
+            if (domain.endsWith(known[i]) || domain.equals(known[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return true when the URL path (not the domain) contains
+     *         phishing lures such as "verify" or "unblock".
+     */
+    private boolean hasUrlPathKeywords(String pathLower) {
+        // Only inspect what follows the domain, so domain words do
+        // not double-fire this rule.
+        int pathStart = -1;
+        int scheme = pathLower.indexOf("://");
+        if (scheme >= 0) {
+            pathStart = pathLower.indexOf('/', scheme + 3);
+        } else {
+            pathStart = pathLower.indexOf('/');
+        }
+        if (pathStart < 0) {
+            return false;
+        }
+        String path = pathLower.substring(pathStart);
+        for (int i = 0; i < URL_PATH_KEYWORDS.length; i++) {
+            if (path.contains(URL_PATH_KEYWORDS[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Detects brand impersonation patterns such as
      * "maybank2u-secure.com" or "tng-verify.net" — a trusted brand
      * name embedded in an unrelated domain.
      */
     private boolean looksLikeTrustedDomain(String domain) {
+        // Known genuine domains are exempt: the brand name appearing
+        // in its own real domain is not impersonation.
+        if (isKnownBrandDomain(domain)) {
+            return false;
+        }
         String[] trustedBrands = {
                 "maybank", "cimb", "publicbank", "rhb", "bankislam", "bsn",
                 "ambank", "hongleong", "uob", "ocbc", "maybank2u",

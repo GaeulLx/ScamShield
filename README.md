@@ -23,7 +23,7 @@ The project uses the default package for `Main.java` and the
 as the source root:
 
 ```bash
-javac -d out -sourcepath src src/Main.java
+javac -d out src/Main.java src/ai/*.java src/api/*.java src/model/*.java src/service/*.java src/storage/*.java src/ui/*.java
 java -cp out Main
 ```
 
@@ -392,7 +392,7 @@ web GUI on one launch, all 10 phases of the blueprint delivered.
 ## Running the finished project
 
 ```
-javac -d out -sourcepath src src/Main.java
+javac -d out src/Main.java src/ai/*.java src/api/*.java src/model/*.java src/service/*.java src/storage/*.java src/ui/*.java
 java -cp out Main
 ```
 

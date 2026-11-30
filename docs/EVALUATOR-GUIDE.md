@@ -170,7 +170,7 @@ it.**
 From the project root:
 
 ```bash
-javac -d out -sourcepath src src/Main.java
+javac -d out src/Main.java src/ai/*.java src/api/*.java src/model/*.java src/service/*.java src/storage/*.java src/ui/*.java
 java -cp out Main
 ```
 

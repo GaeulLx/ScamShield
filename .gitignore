@@ -15,3 +15,7 @@ evidence/
 .settings/
 .project
 .classpath
+
+# Report generator dependencies (not part of the project)
+report/node_modules/
+report/package-lock.json
