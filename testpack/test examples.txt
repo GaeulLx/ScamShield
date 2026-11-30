@@ -1,0 +1,84 @@
+=== SCAMSHIELD TEST EXAMPLES — copy-paste ready ===
+
+--- TEXT DETECTION ---
+
+[HIGH 75]
+URGENT! Your account will be suspended. Verify your account now and send the OTP.
+
+[HIGH — Chinese]
+紧急！您的银行账号将被冻结，请立即登入输入验证码
+
+[HIGH — Bahasa Melayu]
+Tuan, akaun anda akan disekat SEGERA. Sila buat pembayaran sekarang untuk elak.
+
+[MEDIUM — payment request only]
+Please make payment of RM 200 immediately to unblock your account.
+
+[LOW 22 — reward only]
+Congratulations! You won a free gift prize in the Malaysian lottery. Claim your reward today!
+
+[LOW 0 — clean]
+Hi, lunch tomorrow at the usual mamak? I'll be there around noon.
+
+[LOW 0 — legitimate bank OTP]
+Your Maybank OTP is 482913. Do not share it with anyone.
+
+--- URL DETECTION ---
+
+[HIGH 100 — brand lookalike + suspicious TLD]
+http://maybank2u-secure-verify.xyz/login
+
+[HIGH — parcel scam]
+http://poslaju-pay.top/track
+
+[HIGH 67 — raw IP host]
+http://192.168.1.5/verify
+
+[HIGH 82 — lookalike + path]
+http://cimb-secure-login.net/verify-account
+
+[MEDIUM 45 — unknown scam domain]
+http://random-store-xyz.com/verify-account
+
+[MEDIUM 40+ — shortened link]
+https://bit.ly/3xYz123
+
+[LOW 0 — genuine domains]
+https://www.maybank2u.com.my
+https://wikipedia.org
+
+[REJECTED — invalid URL]
+not a url
+
+--- REPORT SUBMISSION (3 entities) ---
+
+Description:
+Received SMS claiming my Maybank account is suspended
+
+Evidence:
+The SMS asked me to send my OTP to +60 11-2345 6789 and visit a fake verification site
+
+Entity 1: PHONE  +60 11-2345 6789   (spaced format proves normalisation)
+Entity 2: BANK   123456789012
+Entity 3: WEBSITE  maybank2u-secure-verify.xyz
+
+Duplicate test: submit the SAME description with entity PHONE +60 11-2345 6789
+again — should be flagged POSSIBLE.
+
+--- EMERGENCY MODE ---
+
+CAUTION:  NO / NO / NO / NO
+HIGH:     NO / NO / YES / NO
+CRITICAL: YES / NO / NO / NO
+
+--- ADMIN LOGIN ---
+username: admin
+password: (the one you set in config.txt)
+
+--- INVALID INPUT (error-handling demo) ---
+
+Empty message text in detection  -> "Detection text cannot be empty."
+"not a url" in URL detection     -> "The URL is not validly formatted..."
+Report with 5-character desc     -> "at least 10 characters"
+Screenshot path that doesn't exist -> "Screenshot file not found: ..."
+Admin with wrong password        -> "Invalid administrator credentials."

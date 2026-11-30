@@ -132,9 +132,19 @@ library.
 
 - Java JDK 15 or later (`java -version`)
 - A modern browser
-- (Optional) [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
+- (Optional) [Tesseract OCR](https://github.com/UB-Mannheim/tesseract/wiki)
   with `eng`, `msa` and `chi_sim` language packs for screenshot
-  detection — everything else works without it
+  detection — everything else works without it. On Windows, install
+  via the UB-Mannheim installer (or `winget install
+  UB-Mannheim.TesseractOCR`); English is included by default, and
+  the Malay/Chinese packs are added during setup or by copying
+  `msa.traineddata` / `chi_sim.traineddata` from
+  [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)
+  into `C:\Program Files\Tesseract-OCR\tessdata\`. **Tesseract must
+  be on the system PATH, and the app must be started from a
+  terminal opened after installation.** Without it, screenshot
+  analysis returns an explicit `ANALYSIS_UNAVAILABLE` result
+  (never a risk verdict) and suggests typing the message text.
 - (Optional) An AI API key from ILMU Console — without a key the
   application runs entirely on rule-based fallback (this is the
   expected demo path if internet is unavailable)

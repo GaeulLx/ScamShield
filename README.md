@@ -30,6 +30,28 @@ java -cp out Main
 (On Windows CMD/PowerShell the same commands work — use `;` instead
 of `:` on the classpath if you ever add more entries.)
 
+## Optional: Tesseract OCR (for screenshot detection)
+
+Screenshot analysis requires the [Tesseract OCR engine](https://github.com/UB-Mannheim/tesseract/wiki)
+to be installed and on your system PATH — text and URL detection
+work fully without it. Install:
+
+- **Windows:** download the installer from the
+  [UB-Mannheim builds](https://github.com/UB-Mannheim/tesseract/wiki)
+  (or `winget install UB-Mannheim.TesseractOCR`). During setup,
+  additionally select the Malay and Chinese language packs, or copy
+  `msa.traineddata` and `chi_sim.traineddata` from
+  [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast)
+  into `C:\Program Files\Tesseract-OCR\tessdata\` (needs an
+  administrator command prompt). English is included by default.
+- **macOS / Linux:** install `tesseract` with your package manager
+  and add the `msa` and `chi_sim` language data.
+
+If Tesseract is missing, screenshot analysis returns an explicit
+`ANALYSIS_UNAVAILABLE` result (never a risk verdict) and suggests
+typing the message text instead. Open a **new terminal** after
+installing so the PATH is picked up.
+
 ## Project structure
 
 ```
