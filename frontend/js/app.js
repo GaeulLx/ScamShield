@@ -107,6 +107,25 @@
     // Detection
     // ------------------------------------------------------------------
 
+    // Adapt the input hint and placeholder to the chosen type.
+    document.querySelectorAll('input[name="detect-type"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+            const textarea = document.getElementById("detect-content");
+            const hint = document.getElementById("detect-hint");
+            hint.classList.remove("error-note");
+            if (radio.value === "URL") {
+                textarea.placeholder = "http://maybank2u-secure-verify.xyz/login";
+                hint.textContent = "ScamShield never visits the link — it is analysed, not opened.";
+            } else if (radio.value === "SCREENSHOT") {
+                textarea.placeholder = "testpack/scam_sms_otp.png — or the full path to your screenshot";
+                hint.textContent = "Type the path of the image file (needs the Tesseract OCR engine installed).";
+            } else {
+                textarea.placeholder = "Your account will be blocked. Send the OTP to…";
+                hint.textContent = "The full message works best — scams hide in the details.";
+            }
+        });
+    });
+
     document.getElementById("detect-form").addEventListener("submit", async function (event) {
         event.preventDefault();
         const typeInput = document.querySelector('input[name="detect-type"]:checked');
@@ -116,7 +135,9 @@
         const submit = document.getElementById("detect-submit");
 
         if (!content) {
-            hint.textContent = "Paste the message first — the checker needs something to read.";
+            hint.textContent = typeInput.value === "SCREENSHOT"
+                ? "Type the image file path first."
+                : "Paste the message first — the checker needs something to read.";
             hint.classList.add("error-note");
             document.getElementById("detect-content").focus();
             return;

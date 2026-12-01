@@ -35,45 +35,47 @@
         <!-- ============ Overview ============ -->
         <section class="view" id="view-dashboard" aria-labelledby="dash-title">
             <div class="hero">
-                <h1 id="dash-title">Check it before you trust it.</h1>
-                <p class="hero-lede">Paste a suspicious message, link, phone number or bank account. ScamShield compares it against rule-based checks and community scam intelligence, then tells you what to do.</p>
-                <a class="cta" href="#/detect">Check a message</a>
+                <div class="hero-inner">
+                    <h1 id="dash-title">Check it before you trust it.</h1>
+                    <p class="hero-lede">Paste a suspicious message, link, phone number or bank account. ScamShield compares it against rule-based checks and community scam intelligence, then tells you what to do.</p>
+                    <a class="cta" href="#/detect">Check a message</a>
+                </div>
             </div>
-
-            <div class="ledger" aria-label="Community statistics">
-                <h2 class="ledger-heading">Community intelligence</h2>
-                <dl class="ledger-rows" id="dashboard-stats">
-                    <div class="ledger-row" role="status" aria-live="polite">
-                        <dt>Loading…</dt><dd></dd>
-                    </div>
-                </dl>
-                <p class="ledger-note">Counts include only approved reports. Pending and rejected reports are excluded.</p>
-            </div>
-
-            <div class="shortcuts">
-                <a class="shortcut" href="#/detect">
-                    <h3>Check a message</h3>
-                    <p>Analyse an SMS, chat message or link before you act on it.</p>
-                </a>
-                <a class="shortcut" href="#/map">
-                    <h3>Look it up</h3>
-                    <p>Search a phone number, bank account or website in scam intelligence.</p>
-                </a>
-                <a class="shortcut" href="#/report">
-                    <h3>Report a scam</h3>
-                    <p>Add what you received to the intelligence others search.</p>
-                </a>
-                <a class="shortcut shortcut-warning" href="#/emergency">
-                    <h3>Emergency mode</h3>
-                    <p>If you already clicked, paid or shared a code: start here.</p>
-                </a>
+            <div class="overview-grid">
+                <div class="ledger" aria-label="Community statistics">
+                    <h2 class="ledger-heading">Community intelligence</h2>
+                    <dl class="ledger-rows" id="dashboard-stats">
+                        <div class="ledger-row" role="status" aria-live="polite">
+                            <dt>Loading…</dt><dd></dd>
+                        </div>
+                    </dl>
+                    <p class="ledger-note">Counts include only approved reports. Pending and rejected reports are excluded.</p>
+                </div>
+                <div class="shortcuts">
+                    <a class="shortcut" href="#/detect">
+                        <h3>Check a message</h3>
+                        <p>Analyse an SMS, chat message, link or screenshot before you act on it.</p>
+                    </a>
+                    <a class="shortcut" href="#/map">
+                        <h3>Look it up</h3>
+                        <p>Search a phone number, bank account or website in scam intelligence.</p>
+                    </a>
+                    <a class="shortcut" href="#/report">
+                        <h3>Report a scam</h3>
+                        <p>Add what you received to the intelligence others search.</p>
+                    </a>
+                    <a class="shortcut shortcut-warning" href="#/emergency">
+                        <h3>Emergency mode</h3>
+                        <p>If you already clicked, paid or shared a code: start here.</p>
+                    </a>
+                </div>
             </div>
         </section>
 
         <!-- ============ Detection ============ -->
         <section class="view" id="view-detect" aria-labelledby="detect-title" hidden>
             <h1 id="detect-title">Check a message</h1>
-            <p class="lede">Paste the message, or the link you were sent. Nothing is sent anywhere except your own ScamShield service.</p>
+            <p class="lede">Paste the message or link you were sent, or point to a screenshot file. Nothing is sent anywhere except your own ScamShield service.</p>
 
             <form id="detect-form" class="panel">
                 <fieldset>
@@ -81,6 +83,7 @@
                     <div class="radio-row">
                         <label class="radio-pill"><input type="radio" name="detect-type" value="TEXT" checked><span>A message</span></label>
                         <label class="radio-pill"><input type="radio" name="detect-type" value="URL"><span>A link</span></label>
+                        <label class="radio-pill"><input type="radio" name="detect-type" value="SCREENSHOT"><span>A screenshot</span></label>
                     </div>
                 </fieldset>
 
@@ -208,8 +211,10 @@
     </main>
 
     <footer class="site-footer">
-        <p>ScamShield is a community prototype, not an official service. In a real emergency, contact your bank and the National Scam Response Centre at <strong>997</strong>.</p>
-        <nav aria-label="Footer"><a href="#/admin">Admin login</a></nav>
+        <div class="site-footer-inner">
+            <p style="margin:0">ScamShield is a community prototype, not an official service. In a real emergency, contact your bank and the National Scam Response Centre at <strong>997</strong>.</p>
+            <nav aria-label="Footer"><a href="#/admin">Admin login</a></nav>
+        </div>
     </footer>
 
     <script src="/js/app.js"></script>
