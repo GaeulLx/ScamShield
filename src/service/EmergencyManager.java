@@ -179,7 +179,8 @@ public class EmergencyManager {
 
     /**
      * Marks one checklist item DONE/PENDING and persists the
-     * incident.
+     * incident. The incident summary is regenerated so the history
+     * always reflects the current checklist progress.
      *
      * @param incident    the incident being worked through
      * @param actionIndex the checklist item index (0-based)
@@ -193,6 +194,7 @@ public class EmergencyManager {
         if (!incident.updateAction(actionIndex, status)) {
             return false;
         }
+        incident.setIncidentSummary(buildSummary(incident));
         fileManager.saveIncidents();
         return true;
     }
